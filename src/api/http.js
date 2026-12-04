@@ -1,46 +1,233 @@
-import axios from 'axios';
+import axios from "axios";
 
-const TOKEN_KEY = import.meta.env.VITE_TOKEN_STORAGE_KEY || 'skillink_token';
+const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL ||
+  "https://skillink-backend-production.up.railway.app/api"
+).replace(/\/$/, "");
+
+const TOKEN_KEY = "skillink.tokens";
+export const LOGOUT_EVENT = "skillink:logout";
 
 export const http = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || '',
-  withCredentials: true,
+  baseURL: API_BASE_URL,
   headers: {
-    'Content-Type': 'application/json',
+    Accept: "application/json",
+    "Content-Type": "application/json"
   },
+  timeout: 45000
 });
 
-export function getAuthToken() {
-  return localStorage.getItem(TOKEN_KEY);
+export function getTokens() {
+  try {
+    const value = localStorage.getItem(TOKEN_KEY);
+    return value ? JSON.parse(value) : null;
+  } catch {
+    return null;
+  }
 }
 
-export function setAuthToken(token) {
-  if (token) {
-    localStorage.setItem(TOKEN_KEY, token);
-  } else {
-    localStorage.removeItem(TOKEN_KEY);
+export function setTokens(tokens) {
+  const accessToken =
+    tokens?.accessToken || tokens?.access_token || tokens?.token;
+  const refreshToken =
+    tokens?.refreshToken || tokens?.refresh_token || null;
+
+  if (!accessToken) return;
+
+  localStorage.setItem(
+    TOKEN_KEY,
+    JSON.stringify({
+      accessToken,
+      refreshToken: refreshToken ?? getTokens()?.refreshToken ?? null
+    })
+  );
+}
+
+export function clearTokens() {
+  localStorage.removeItem(TOKEN_KEY);
+}
+
+function getAccessToken() {
+  return getTokens()?.accessToken || null;
+}
+
+let isRefreshing = false;
+let refreshSubscribers = [];
+
+function onTokenRefreshed(nextToken) {
+  refreshSubscribers.forEach((cb) => cb(nextToken));
+  refreshSubscribers = [];
+}
+
+function onTokenRefreshFailed(shouldLogout) {
+  refreshSubscribers.forEach((cb) => cb(null));
+  refreshSubscribers = [];
+  if (shouldLogout) {
+    clearTokens();
+    window.dispatchEvent(new Event(LOGOUT_EVENT));
+  }
+}
+
+function subscribeTokenRefresh(cb) {
+  refreshSubscribers.push(cb);
+}
+
+async function performRefresh() {
+  const tokens = getTokens();
+  if (!tokens?.refreshToken) {
+    return { token: null, shouldLogout: true };
+  }
+
+  try {
+    const response = await axios.post(
+      `${API_BASE_URL}/auth/refresh`,
+      { refreshToken: tokens.refreshToken },
+      { timeout: 30000 }
+    );
+
+    const payload =
+      response.data?.data?.tokens ||
+      response.data?.data ||
+      response.data?.tokens ||
+      response.data;
+
+    const nextAccess =
+      payload?.accessToken || payload?.access_token || payload?.token;
+
+    if (!nextAccess) {
+      return { token: null, shouldLogout: false };
+    }
+
+    const nextRefresh =
+      payload?.refreshToken ||
+      payload?.refresh_token ||
+      tokens.refreshToken;
+
+    setTokens({
+      accessToken: nextAccess,
+      refreshToken: nextRefresh
+    });
+
+    return { token: nextAccess, shouldLogout: false };
+  } catch (err) {
+    const status = err?.response?.status;
+    return {
+      token: null,
+      shouldLogout: status === 401 || status === 403
+    };
   }
 }
 
 http.interceptors.request.use((config) => {
-  const token = getAuthToken();
+  const token = getAccessToken();
   if (token) {
+    config.headers = config.headers || {};
     config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
 });
 
 http.interceptors.response.use(
-  (response) => response.data,
-  (error) => {
-    const message =
-      error?.response?.data?.message ||
-      error?.message ||
-      'حدث خطأ غير متوقع أثناء الاتصال بالخادم';
-    return Promise.reject({
-      status: error?.response?.status,
-      message,
-      raw: error,
-    });
+  (response) => response,
+  async (error) => {
+    const originalRequest = error.config;
+    const status = error.response?.status;
+
+    if (
+      status === 401 &&
+      originalRequest &&
+      !originalRequest._retry &&
+      !originalRequest.url?.includes("/auth/refresh") &&
+      !originalRequest.url?.includes("/auth/login")
+    ) {
+      originalRequest._retry = true;
+
+      if (isRefreshing) {
+        return new Promise((resolve, reject) => {
+          subscribeTokenRefresh((newToken) => {
+            if (!newToken) {
+              reject(error);
+              return;
+            }
+            originalRequest.headers = originalRequest.headers || {};
+            originalRequest.headers.Authorization = `Bearer ${newToken}`;
+            resolve(http(originalRequest));
+          });
+        });
+      }
+
+      isRefreshing = true;
+      try {
+        const { token: newToken, shouldLogout } = await performRefresh();
+        if (newToken) {
+          onTokenRefreshed(newToken);
+          originalRequest.headers = originalRequest.headers || {};
+          originalRequest.headers.Authorization = `Bearer ${newToken}`;
+          return http(originalRequest);
+        }
+        onTokenRefreshFailed(shouldLogout);
+      } finally {
+        isRefreshing = false;
+      }
+    }
+
+    return Promise.reject(error);
   }
 );
+
+export function unwrapResponse(response) {
+  const payload = response?.data;
+
+  if (payload?.success === false) {
+    throw new Error(
+      Array.isArray(payload.message)
+        ? payload.message.join(" — ")
+        : payload.message || "تعذر تنفيذ الطلب"
+    );
+  }
+
+  return payload?.data !== undefined ? payload.data : payload;
+}
+
+export function getErrorMessage(error) {
+  const message = error?.response?.data?.message;
+  if (Array.isArray(message)) return message.join(" — ");
+  if (typeof message === "string" && message) return message;
+  return error?.message || "حدث خطأ غير متوقع";
+}
+
+export async function apiGet(url, config = {}) {
+  const response = await http.get(url, config);
+  return unwrapResponse(response);
+}
+
+export async function apiPost(url, body = {}, config = {}) {
+  const response = await http.post(url, body, config);
+  return unwrapResponse(response);
+}
+
+export async function apiPatch(url, body = {}, config = {}) {
+  const response = await http.patch(url, body, config);
+  return unwrapResponse(response);
+}
+
+export async function apiPut(url, body = {}, config = {}) {
+  const response = await http.put(url, body, config);
+  return unwrapResponse(response);
+}
+
+export async function apiDelete(url, config = {}) {
+  const response = await http.delete(url, config);
+  return unwrapResponse(response);
+}
+
+export async function apiUpload(url, formData, config = {}) {
+  const response = await http.post(url, formData, {
+    ...config,
+    headers: {
+      ...config.headers,
+      "Content-Type": "multipart/form-data"
+    }
+  });
+  return unwrapResponse(response);
+}

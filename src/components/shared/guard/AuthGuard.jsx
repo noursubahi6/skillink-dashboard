@@ -1,15 +1,15 @@
-// src/components/shared/guard/AuthGuard.jsx
-import { Navigate, useLocation } from 'react-router-dom';
-import { useAuthStore } from '../../../store/auth.store';
+import { Navigate, useLocation } from "react-router-dom";
+import { useAuth } from "../../../hooks/useAuth.js";
 
 export function AuthGuard({ children }) {
-  const { isAuthenticated, isInitialized } = useAuthStore();
+  const { isAuthenticated, loading } = useAuth();
   const location = useLocation();
 
-  if (!isInitialized) {
+  if (loading) {
     return (
-      <div className="min-h-dvh flex items-center justify-center bg-bg-neutral text-text-primary">
-        جاري التحقق من الجلسة...
+      <div className="app-loading">
+        <div className="loading-spinner" />
+        <p>جاري التحقق من الجلسة...</p>
       </div>
     );
   }
@@ -20,3 +20,5 @@ export function AuthGuard({ children }) {
 
   return children;
 }
+
+export default AuthGuard;
