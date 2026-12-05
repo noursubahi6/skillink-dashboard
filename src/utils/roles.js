@@ -1,15 +1,27 @@
 export const ROLES = {
-  SUPER_ADMIN: 'super_admin',
-  COMPANY: 'company',
-  USER: 'user',
+  ADMIN: "ADMIN"
 };
 
-export const ROLE_HOME_PATH = {
-  [ROLES.SUPER_ADMIN]: '/admin',
-  [ROLES.COMPANY]: '/company',
-  [ROLES.USER]: '/client',
-};
+export function normalizeRole(role) {
+  const value = String(role || "").toUpperCase();
+  if (value === "SUPER_ADMIN" || value === "ADMIN") {
+    return ROLES.ADMIN;
+  }
+  return value || ROLES.ADMIN;
+}
 
-export function getHomePathByRole(role) {
-  return ROLE_HOME_PATH[role] || '/login';
+export function homeFor(role) {
+  if (normalizeRole(role) === ROLES.ADMIN) {
+    return "/admin";
+  }
+  return "/login";
+}
+
+export const getHomePathByRole = homeFor;
+
+export function roleLabel(role) {
+  if (normalizeRole(role) === ROLES.ADMIN) {
+    return "مدير النظام";
+  }
+  return "حساب نظام";
 }

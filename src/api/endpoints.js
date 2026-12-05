@@ -1,27 +1,36 @@
 export const ENDPOINTS = {
-  AUTH: {
-    LOGIN: '/auth/login',
-    LOGOUT: '/auth/logout',
-    ME: '/auth/me',
+  auth: {
+    login: "/auth/login",
+    refresh: "/auth/refresh",
+    logout: "/auth/logout",
+    me: "/auth/me"
   },
-  ADMIN: {
-    OVERVIEW: '/admin/overview',
-    USERS: '/admin/users',
-    COMPANIES: '/admin/companies',
-    DISPUTES: '/admin/disputes',
-    CATEGORIES: '/admin/categories',
-    SETTINGS: '/admin/settings',
+
+  categories: {
+    list: "/categories",
+    all: "/categories/all",
+    create: "/categories",
+    byId: (id) => `/categories/${id}`
   },
-  CLIENT: {
-    OVERVIEW: '/client/overview',
-    DISCOVER: '/client/discover',
-    REQUESTS: '/client/requests',
-    AGREEMENTS: '/client/agreements',
-    WALLET: '/client/wallet',
-    DISPUTES: '/client/disputes',
-  },
-  COMPANY: {
-    OVERVIEW: '/company/overview',
-    EMPLOYEES: '/company/employees',
-  },
+
+  admin: {
+    stats: "/admin/stats",
+    tasksRun: "/admin/tasks/run",
+    companies: "/admin/companies",
+    companyApprove: (id) => `/admin/companies/${id}/approve`,
+    companyReject: (id) => `/admin/companies/${id}/reject`,
+    users: "/admin/users",
+    userDisable: (id) => `/admin/users/${id}/disable`,
+    userEnable: (id) => `/admin/users/${id}/enable`,
+    disputes: "/admin/disputes",
+    disputeDecide: (id) => `/admin/disputes/${id}/decide`,
+    settings: "/admin/settings",
+    settingByKey: (key) => `/admin/settings/${key}`,
+    analytics: {
+      overview: "/admin/analytics/overview",
+      timeseries: "/admin/analytics/timeseries",
+      categories: "/admin/analytics/categories",
+      distributions: "/admin/analytics/distributions"
+    }
+  }
 };
