@@ -63,17 +63,6 @@ function compareNewestFirst(a, b) {
   return 0;
 }
 
-function formatArabicDate(value) {
-  if (!value) return "—";
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return String(value);
-  return d.toLocaleDateString("ar-EG", {
-    day: "numeric",
-    month: "long",
-    year: "numeric"
-  });
-}
-
 function roleText(role) {
   const r = String(role || "").toUpperCase();
   if (r === "ADMIN" || r === "SUPER_ADMIN") return "أدمن";
@@ -201,7 +190,7 @@ export default function AdminUsersPage() {
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             <select
               className="form-control"
-              style={{ minHeight: 42, padding: "8px 14px", width: "auto" }}
+              style={{ minHeight: 42, padding: "8px 14px" }}
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value)}
             >
@@ -213,7 +202,7 @@ export default function AdminUsersPage() {
 
             <select
               className="form-control"
-              style={{ minHeight: 42, padding: "8px 14px", width: "auto" }}
+              style={{ minHeight: 42, padding: "8px 14px" }}
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
             >
@@ -263,7 +252,10 @@ export default function AdminUsersPage() {
                         </td>
                         <td>{u.phone || u.phoneNumber || u.mobile || "—"}</td>
                         <td><span className="admin-role-pill">{roleText(role)}</span></td>
-                        <td><strong>{`${available} `}</strong><small className="text-muted">({u.hoursReserved ?? u.reservedHours ?? 0} محجوزة) / {total}</small></td>
+                        <td>
+                          <strong>{`${available} `}</strong>
+                          <small className="text-muted">({u.hoursReserved ?? u.reservedHours ?? 0} محجوزة) / {total}</small>
+                        </td>
                         <td>{u.membership || u.membershipName || u.company?.name || "—"}</td>
                         <td>
                           <span className={`status-pill status-pill--${isActive ? "success" : "danger"}`}>
@@ -272,16 +264,18 @@ export default function AdminUsersPage() {
                         </td>
                         <td>
                           <div className="admin-row-actions">
-                          <Button variant="outline" onClick={() => setSelectedUser(u)}><Eye size={15} /> عرض</Button>
-                          {role !== "ADMIN" && (
-                            <Button
-                              variant="outline"
-                              loading={busyId === id}
-                              onClick={() => handleToggle(u)}
-                            >
-                              {isActive ? "تعطيل" : "تفعيل"}
+                            <Button variant="outline" onClick={() => setSelectedUser(u)}>
+                              <Eye size={15} /> عرض
                             </Button>
-                          )}
+                            {role !== "ADMIN" && (
+                              <Button
+                                variant="outline"
+                                loading={busyId === id}
+                                onClick={() => handleToggle(u)}
+                              >
+                                {isActive ? "تعطيل" : "تفعيل"}
+                              </Button>
+                            )}
                           </div>
                         </td>
                       </tr>
@@ -297,6 +291,7 @@ export default function AdminUsersPage() {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
+                  flexWrap: "wrap",
                   gap: 12,
                   padding: "16px 0 6px"
                 }}

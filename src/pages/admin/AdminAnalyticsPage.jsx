@@ -1,6 +1,6 @@
 import {
   RefreshCw, Users, UserPlus, Handshake, CheckCircle2, Clock3, Wallet,
-  Percent, Gavel, TrendingUp, Star, BadgeCheck, Building2, Activity, BookOpen
+  Percent, Gavel, TrendingUp, Star, BadgeCheck, Building2, Activity
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -98,6 +98,7 @@ function DistributionDonutCard({ title, data = [] }) {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
+                  gap: 8,
                   fontSize: 13
                 }}
               >
@@ -108,7 +109,8 @@ function DistributionDonutCard({ title, data = [] }) {
                       height: 9,
                       borderRadius: "50%",
                       background: PIE_COLORS[idx % PIE_COLORS.length],
-                      display: "inline-block"
+                      display: "inline-block",
+                      flexShrink: 0
                     }}
                   />
                   <span>{item.name}</span>
@@ -155,18 +157,10 @@ export default function AdminAnalyticsPage({ pageTitle = "لوحة التحلي�
         title={pageTitle}
         subtitle="نظرة شاملة على أداء Skillink والمستخدمين والطلبات والاتفاقيات خلال الفترة المحددة."
         action={
-          <>
-            <a className="btn btn-outline analytics-docs-link"
-              href="https://skillink-backend-production.up.railway.app/api/docs"
-              target="_blank" rel="noreferrer">
-              <BookOpen size={15} />
-              توثيق API
-            </a>
-            <Button variant="outline" loading={loading} onClick={reload}>
-              <RefreshCw size={15} className={loading ? "spin" : ""} />
-              تحديث
-            </Button>
-          </>
+          <Button variant="outline" loading={loading} onClick={reload}>
+            <RefreshCw size={15} className={loading ? "spin" : ""} />
+            تحديث
+          </Button>
         }
       />
 
@@ -238,8 +232,8 @@ export default function AdminAnalyticsPage({ pageTitle = "لوحة التحلي�
                       <AreaChart data={timeseries}>
                         <CartesianGrid strokeDasharray="3 3" />
                         <XAxis dataKey="label" />
-                        <YAxis yAxisId="left" allowDecimals={false} />
-                        <YAxis yAxisId="right" orientation="right" allowDecimals={false} />
+                        <YAxis yAxisId="left" allowDecimals={false} width={40} />
+                        <YAxis yAxisId="right" orientation="right" allowDecimals={false} width={45} />
                         <Tooltip />
                         <Legend />
                         <Area
@@ -277,7 +271,7 @@ export default function AdminAnalyticsPage({ pageTitle = "لوحة التحلي�
                       <LineChart data={timeseries}>
                         <CartesianGrid strokeDasharray="3 3" />
                         <XAxis dataKey="label" />
-                        <YAxis allowDecimals={false} />
+                        <YAxis allowDecimals={false} width={40} />
                         <Tooltip />
                         <Legend />
                         <Line
@@ -328,7 +322,7 @@ export default function AdminAnalyticsPage({ pageTitle = "لوحة التحلي�
                     <BarChart data={categories} layout="vertical">
                       <CartesianGrid strokeDasharray="3 3" />
                       <XAxis type="number" allowDecimals={false} />
-                      <YAxis type="category" dataKey="name" width={90} />
+                      <YAxis type="category" dataKey="name" width={72} />
                       <Tooltip />
                       <Legend />
                       <Bar dataKey="offers" name="يقدّمون" fill="#2563EB" radius={[0, 4, 4, 0]} />
@@ -410,7 +404,7 @@ export default function AdminAnalyticsPage({ pageTitle = "لوحة التحلي�
                       <BarChart data={ratingsBarData}>
                         <CartesianGrid strokeDasharray="3 3" />
                         <XAxis dataKey="name" />
-                        <YAxis allowDecimals={false} />
+                        <YAxis allowDecimals={false} width={35} />
                         <Tooltip />
                         <Bar dataKey="value" fill="#F5A623" radius={[4, 4, 0, 0]} />
                       </BarChart>

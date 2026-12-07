@@ -231,7 +231,7 @@ export default function AdminDisputesPage() {
 
           <select
             className="form-control"
-            style={{ minHeight: 42, padding: "8px 14px", width: "auto" }}
+            style={{ minHeight: 42, padding: "8px 14px" }}
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
           >
@@ -306,7 +306,11 @@ export default function AdminDisputesPage() {
                       <Badge status={item.status || "OPEN"} />
                     </td>
                     <td>{formatArabicDate(item.createdAt || item.created_at)}</td>
-                    <td><Button variant="outline" onClick={() => setSelectedDispute(item)}><Eye size={15}/> مراجعة</Button></td>
+                    <td>
+                      <Button variant="outline" onClick={() => setSelectedDispute(item)}>
+                        <Eye size={15} /> مراجعة
+                      </Button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
