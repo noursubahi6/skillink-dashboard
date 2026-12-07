@@ -272,6 +272,78 @@
   flex-shrink: 0;
 }
 
+/* ===== Brand Loader Animation ===== */
+.brand-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 220px;
+  padding: 36px 16px;
+  text-align: center;
+}
+
+.brand-loader--fullscreen {
+  min-height: 100dvh;
+  background: var(--bg);
+}
+
+.brand-loader--overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  min-height: 100%;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface-elevated) 86%, transparent);
+  backdrop-filter: blur(4px);
+}
+
+.brand-loader-ring-wrap {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brand-loader-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 198, 41, 0.35);
+  border-top-color: var(--brand);
+  animation: skillink-spin 1.3s linear infinite;
+}
+
+.brand-loader-logo {
+  width: 54px !important;
+  height: 54px !important;
+  max-width: 54px !important;
+  max-height: 54px !important;
+  object-fit: contain;
+  animation: skillink-logo-pulse 1.6s ease-in-out infinite;
+}
+
+.brand-loader-text {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--brand);
+}
+
+@keyframes skillink-logo-pulse {
+  0%, 100% {
+    transform: scale(0.92);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.07);
+    opacity: 1;
+  }
+}
+
 /* ===== Brand & Login Page ===== */
 .brand {
   display: inline-flex;

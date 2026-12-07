@@ -4,6 +4,7 @@ import { Search, RefreshCw, Eye } from "lucide-react";
 import { adminApi } from "../../api/admin.api.js";
 import PageHeader from "../../components/shared/ui/PageHeader.jsx";
 import Button from "../../components/shared/ui/Button.jsx";
+import BrandLoader from "../../components/shared/ui/BrandLoader.jsx";
 
 const PAGE_SIZE = 10;
 
@@ -214,7 +215,7 @@ export default function AdminUsersPage() {
         </div>
 
         {loading ? (
-          <div className="admin-state">جاري تحميل المستخدمين...</div>
+          <BrandLoader text="جاري تحميل المستخدمين..." />
         ) : error ? (
           <div className="admin-error">{error}</div>
         ) : filtered.length === 0 ? (

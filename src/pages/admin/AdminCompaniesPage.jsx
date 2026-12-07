@@ -4,6 +4,7 @@ import { Building2, Eye } from "lucide-react";
 import { adminApi } from "../../api/admin.api.js";
 import PageHeader from "../../components/shared/ui/PageHeader.jsx";
 import Button from "../../components/shared/ui/Button.jsx";
+import BrandLoader from "../../components/shared/ui/BrandLoader.jsx";
 
 const TABS = [
   { key: "PENDING", label: "قيد المراجعة" },
@@ -108,7 +109,7 @@ export default function AdminCompaniesPage() {
 
       <section className="card">
         {loading ? (
-          <div className="admin-state">جاري تحميل الشركات...</div>
+          <BrandLoader text="جاري تحميل الشركات..." />
         ) : error ? (
           <div className="admin-error">{error}</div>
         ) : companies.length === 0 ? (
@@ -126,8 +127,8 @@ export default function AdminCompaniesPage() {
                   <th>البريد الإلكتروني</th>
                   <th>الموظفون</th>
                   <th>الباقة حتى</th>
-                  <th>تاريخ التسجيل</th>
                   <th>الحالة</th>
+                  <th>تاريخ التسجيل</th>
                   <th>الإجراءات</th>
                 </tr>
               </thead>
@@ -149,7 +150,10 @@ export default function AdminCompaniesPage() {
                     <tr key={id}>
                       <td><strong>{company.name || company.companyName || "—"}</strong></td>
                       <td>{company.phone || company.phoneNumber || company.owner?.phone || "—"}</td>
-                      <td><div>{ownerEmail || company.contactEmail || "—"}</div><small className="text-muted">{ownerName}</small></td>
+                      <td>
+                        <div>{ownerEmail || company.contactEmail || "—"}</div>
+                        <small className="text-muted">{ownerName}</small>
+                      </td>
                       <td><strong>{employeesCount}</strong></td>
                       <td>{formatArabicDate(company.packageUntil || company.package_until || company.subscriptionEndsAt)}</td>
                       <td>
@@ -160,7 +164,9 @@ export default function AdminCompaniesPage() {
                       <td>{formatArabicDate(company.createdAt || company.created_at)}</td>
                       <td>
                         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                          <Button variant="outline" onClick={() => setSelectedCompany(company)}><Eye size={15}/> عرض</Button>
+                          <Button variant="outline" onClick={() => setSelectedCompany(company)}>
+                            <Eye size={15} /> عرض
+                          </Button>
                           {st.code !== "APPROVED" && (
                             <Button
                               variant="outline"

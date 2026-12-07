@@ -1,8 +1,5 @@
+import BrandLoader from "./BrandLoader.jsx";
+
 export default function LoadingState({ label = "جاري تحميل البيانات..." }) {
-  return (
-    <div className="loading-state">
-      <div className="loading-spinner" />
-      <span>{label}</span>
-    </div>
-  );
+  return <BrandLoader text={label} />;
 }

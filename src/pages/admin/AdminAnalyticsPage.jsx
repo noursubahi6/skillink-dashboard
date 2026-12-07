@@ -24,6 +24,7 @@ import PageHeader from "../../components/shared/ui/PageHeader.jsx";
 import StatCard from "../../components/shared/ui/StatCard.jsx";
 import Button from "../../components/shared/ui/Button.jsx";
 import EmptyState from "../../components/shared/ui/EmptyState.jsx";
+import BrandLoader from "../../components/shared/ui/BrandLoader.jsx";
 
 const PERIOD_OPTIONS = [7, 30, 90];
 
@@ -165,7 +166,7 @@ export default function AdminAnalyticsPage({ pageTitle = "لوحة التحلي�
       />
 
       {loading ? (
-        <div className="admin-state">جاري تحميل لوحة التحليلات...</div>
+        <BrandLoader text="جاري تحميل لوحة التحليلات..." />
       ) : error ? (
         <div className="admin-error">{error}</div>
       ) : (

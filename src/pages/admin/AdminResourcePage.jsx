@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Search, RefreshCw, Inbox } from "lucide-react";
 import PageHeader from "../../components/shared/ui/PageHeader.jsx";
 import Button from "../../components/shared/ui/Button.jsx";
+import BrandLoader from "../../components/shared/ui/BrandLoader.jsx";
 
 function extractRows(data, objectAsRows = false) {
   if (Array.isArray(data)) return data;
@@ -165,7 +166,7 @@ export default function AdminResourcePage({
         </div>
 
         {loading ? (
-          <div className="admin-state">جاري تحميل البيانات...</div>
+          <BrandLoader text="جاري تحميل البيانات..." />
         ) : error ? (
           <div className="admin-error">
             <strong>تعذر تحميل الصفحة</strong>

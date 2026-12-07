@@ -5,6 +5,7 @@ import { adminApi } from "../../api/admin.api.js";
 import PageHeader from "../../components/shared/ui/PageHeader.jsx";
 import Button from "../../components/shared/ui/Button.jsx";
 import Badge from "../../components/shared/ui/Badge.jsx";
+import BrandLoader from "../../components/shared/ui/BrandLoader.jsx";
 
 const TABS = [
   { key: "PENDING_DECISION", label: "بانتظار قراري" },
@@ -245,7 +246,7 @@ export default function AdminDisputesPage() {
 
       {loading ? (
         <section className="card">
-          <div className="admin-state">جاري تحميل النزاعات...</div>
+          <BrandLoader text="جاري تحميل النزاعات..." />
         </section>
       ) : error ? (
         <section className="card">
