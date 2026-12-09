@@ -3,6 +3,7 @@ import { X, Play, Clock3, CheckCircle2 } from "lucide-react";
 import { adminApi } from "../../api/admin.api.js";
 import PageHeader from "../../components/shared/ui/PageHeader.jsx";
 import Button from "../../components/shared/ui/Button.jsx";
+import BrandLoader from "../../components/shared/ui/BrandLoader.jsx";
 
 const SETTING_LABELS = {
   AUTO_CONFIRM_DAYS: "مهلة التأكيد التلقائي (أيام)",
@@ -151,24 +152,47 @@ export default function AdminSettingsPage() {
 
       <section className="card admin-scheduled-tasks">
         <div className="admin-tasks-header">
-          <div><div className="admin-task-title"><Clock3 size={20}/><h2 className="card-title">المهام المجدولة</h2></div>
-            <p className="text-muted">تشغيل المهام الدورية يدوياً عند الحاجة، مثل إنهاء الطلبات المنتهية والتأكيد التلقائي والتسليمات.</p>
+          <div>
+            <div className="admin-task-title">
+              <Clock3 size={20} />
+              <h2 className="card-title">المهام المجدولة</h2>
+            </div>
+            <p className="text-muted">
+              تشغيل المهام الدورية يدوياً عند الحاجة، مثل إنهاء الطلبات المنتهية والتأكيد التلقائي والتسليمات.
+            </p>
           </div>
-          <Button onClick={handleRunTasks} loading={runningTasks}><Play size={16}/> تشغيل الآن</Button>
+          <Button onClick={handleRunTasks} loading={runningTasks}>
+            <Play size={16} /> تشغيل الآن
+          </Button>
         </div>
         <div className="admin-task-metrics">
-          <div><span>طلبات انتهت</span><strong>{taskResult?.expiredOrders ?? taskResult?.expired_orders ?? taskResult?.expired ?? 0}</strong></div>
-          <div><span>تسليمات أُكّدت تلقائياً</span><strong>{taskResult?.autoConfirmed ?? taskResult?.auto_confirmed ?? taskResult?.confirmed ?? 0}</strong></div>
-          <div><span>شركات مُنحت ساعاتها</span><strong>{taskResult?.companiesCredited ?? taskResult?.companies_credited ?? taskResult?.credited ?? 0}</strong></div>
+          <div>
+            <span>طلبات انتهت</span>
+            <strong>{taskResult?.expiredOrders ?? taskResult?.expired_orders ?? taskResult?.expired ?? 0}</strong>
+          </div>
+          <div>
+            <span>تسليمات أُكّدت تلقائياً</span>
+            <strong>{taskResult?.autoConfirmed ?? taskResult?.auto_confirmed ?? taskResult?.confirmed ?? 0}</strong>
+          </div>
+          <div>
+            <span>شركات مُنحت ساعاتها</span>
+            <strong>{taskResult?.companiesCredited ?? taskResult?.companies_credited ?? taskResult?.credited ?? 0}</strong>
+          </div>
         </div>
         {taskError && <div className="admin-error">{taskError}</div>}
-        {taskResult && !taskError && <div className="admin-task-result-banner"><CheckCircle2 size={16}/> تم تنفيذ المهام بنجاح. راجع النتائج أعلاه.</div>}
+        {taskResult && !taskError && (
+          <div className="admin-task-result-banner">
+            <CheckCircle2 size={16} /> تم تنفيذ المهام بنجاح. راجع النتائج أعلاه.
+          </div>
+        )}
       </section>
 
       <section className="card admin-settings-card">
-        <div className="card-header"><h2 className="card-title">قيم الإعدادات</h2></div>
+        <div className="card-header">
+          <h2 className="card-title">قيم الإعدادات</h2>
+        </div>
         {loading ? (
-          <div className="admin-state">جاري تحميل الإعدادات...</div>
+          <BrandLoader text="جاري تحميل الإعدادات..." />
         ) : error ? (
           <div className="admin-error">{error}</div>
         ) : settings.length === 0 ? (

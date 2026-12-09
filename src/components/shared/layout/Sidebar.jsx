@@ -4,6 +4,7 @@ import {
   Building2,
   Scale,
   Tags,
+  Layers3,
   Settings,
   X,
   LogOut
@@ -22,6 +23,7 @@ const ADMIN_NAVIGATION = [
       { label: "المستخدمون", path: "/admin/users", icon: Users },
       { label: "الاعتراضات", path: "/admin/disputes", icon: Scale },
       { label: "التصنيفات", path: "/admin/categories", icon: Tags },
+      { label: "المهارات الفرعية", path: "/admin/sub-skills", icon: Layers3 },
       { label: "الإعدادات", path: "/admin/settings", icon: Settings }
     ]
   }

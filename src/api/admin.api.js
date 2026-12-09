@@ -1,16 +1,20 @@
+
 import { ENDPOINTS } from "./endpoints.js";
+
 import {
   apiGet,
   apiPost,
   apiPatch,
   apiPut,
-  apiDelete
+  apiDelete,
+  apiUpload,
 } from "./http.js";
 
 const MAX_LIST_LIMIT = 50;
 
 function cleanQuery(params = {}, excludeKeys = []) {
   const result = {};
+
   for (const [key, value] of Object.entries(params || {})) {
     if (
       !excludeKeys.includes(key) &&
@@ -21,14 +25,20 @@ function cleanQuery(params = {}, excludeKeys = []) {
     ) {
       if (key === "limit") {
         const numericLimit = Number(value);
+
         if (!Number.isNaN(numericLimit)) {
-          result[key] = Math.min(MAX_LIST_LIMIT, Math.max(1, numericLimit));
+          result[key] = Math.min(
+            MAX_LIST_LIMIT,
+            Math.max(1, numericLimit)
+          );
           continue;
         }
       }
+
       result[key] = value;
     }
   }
+
   return result;
 }
 
@@ -42,7 +52,11 @@ export const adminApi = {
   },
 
   async getAnalyticsTimeseries(days = 30) {
-    const clampedDays = Math.min(90, Math.max(7, Number(days) || 30));
+    const clampedDays = Math.min(
+      90,
+      Math.max(7, Number(days) || 30)
+    );
+
     const paths = [
       ENDPOINTS.admin.analytics?.timeseries,
       "/admin/analytics/time-series",
@@ -50,17 +64,24 @@ export const adminApi = {
     ].filter(Boolean);
 
     let lastError;
+
     for (const path of paths) {
       try {
-        return await apiGet(path, { params: { days: clampedDays } });
+        return await apiGet(path, {
+          params: { days: clampedDays }
+        });
       } catch (err) {
         lastError = err;
-        const status = err?.response?.status ?? err?.status;
+
+        const status =
+          err?.response?.status ?? err?.status;
+
         if (status && status !== 404) {
           throw err;
         }
       }
     }
+
     throw lastError;
   },
 
@@ -83,15 +104,24 @@ export const adminApi = {
   },
 
   approveCompany(id, payload = {}) {
-    return apiPost(ENDPOINTS.admin.companyApprove(id), payload);
+    return apiPost(
+      ENDPOINTS.admin.companyApprove(id),
+      payload
+    );
   },
 
   rejectCompany(id, payload = {}) {
-    return apiPost(ENDPOINTS.admin.companyReject(id), payload);
+    return apiPost(
+      ENDPOINTS.admin.companyReject(id),
+      payload
+    );
   },
 
   updateCompany(id, payload) {
-    return apiPatch(`${ENDPOINTS.admin.companies}/${id}`, payload);
+    return apiPatch(
+      `${ENDPOINTS.admin.companies}/${id}`,
+      payload
+    );
   },
 
   getUsers(params = {}) {
@@ -110,7 +140,10 @@ export const adminApi = {
 
   async toggleUserStatus(id, currentActive) {
     const nextActive = !Boolean(currentActive);
-    return nextActive ? this.enableUser(id) : this.disableUser(id);
+
+    return nextActive
+      ? this.enableUser(id)
+      : this.disableUser(id);
   },
 
   getDisputes(params = {}) {
@@ -120,7 +153,10 @@ export const adminApi = {
   },
 
   decideDispute(id, payload = {}) {
-    return apiPost(ENDPOINTS.admin.disputeDecide(id), payload);
+    return apiPost(
+      ENDPOINTS.admin.disputeDecide(id),
+      payload
+    );
   },
 
   getSettings() {
@@ -129,12 +165,17 @@ export const adminApi = {
 
   async updateSetting(key, value) {
     const endpoint = ENDPOINTS.admin.settingByKey(key);
+
     try {
       return await apiPatch(endpoint, { value });
     } catch (err) {
-      if (err?.response?.status === 404 || err?.response?.status === 405) {
+      if (
+        err?.response?.status === 404 ||
+        err?.response?.status === 405
+      ) {
         return apiPut(endpoint, { value });
       }
+
       throw err;
     }
   },
@@ -147,29 +188,73 @@ export const adminApi = {
     ].filter(Boolean);
 
     let lastError;
+
     for (const path of paths) {
       try {
-        return await apiGet(path, { params: cleanQuery(params) });
+        return await apiGet(path, {
+          params: cleanQuery(params)
+        });
       } catch (err) {
         lastError = err;
-        const status = err?.response?.status ?? err?.status;
+
+        const status =
+          err?.response?.status ?? err?.status;
+
         if (status && status !== 404 && status !== 403) {
           throw err;
         }
       }
     }
+
     throw lastError;
   },
 
   createCategory(payload) {
-    return apiPost(ENDPOINTS.categories.create, payload);
+    return apiPost(
+      ENDPOINTS.categories.create,
+      payload
+    );
+  },
+
+  createSubSkill(payload) {
+    return apiPost(
+      ENDPOINTS.subSkills.create,
+      payload
+    );
+  },
+
+  updateSubSkill(id, payload) {
+    return apiPatch(
+      ENDPOINTS.subSkills.byId(id),
+      payload
+    );
+  },
+
+  // رفع صورة المهارة باستخدام FormData
+  uploadSubSkillImage(id, formData) {
+    return apiUpload(
+      ENDPOINTS.subSkills.image(id),
+      formData
+    );
+  },
+
+  // حذف صورة المهارة فقط
+  removeSubSkillImage(id) {
+    return apiDelete(
+      ENDPOINTS.subSkills.image(id)
+    );
   },
 
   updateCategory(id, payload) {
-    return apiPatch(ENDPOINTS.categories.byId(id), payload);
+    return apiPatch(
+      ENDPOINTS.categories.byId(id),
+      payload
+    );
   },
 
   deleteCategory(id) {
-    return apiDelete(ENDPOINTS.categories.byId(id));
+    return apiDelete(
+      ENDPOINTS.categories.byId(id)
+    );
   }
 };

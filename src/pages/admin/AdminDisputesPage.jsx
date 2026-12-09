@@ -5,6 +5,7 @@ import { adminApi } from "../../api/admin.api.js";
 import PageHeader from "../../components/shared/ui/PageHeader.jsx";
 import Button from "../../components/shared/ui/Button.jsx";
 import Badge from "../../components/shared/ui/Badge.jsx";
+import BrandLoader from "../../components/shared/ui/BrandLoader.jsx";
 
 const TABS = [
   { key: "PENDING_DECISION", label: "بانتظار قراري" },
@@ -231,7 +232,7 @@ export default function AdminDisputesPage() {
 
           <select
             className="form-control"
-            style={{ minHeight: 42, padding: "8px 14px", width: "auto" }}
+            style={{ minHeight: 42, padding: "8px 14px" }}
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
           >
@@ -245,7 +246,7 @@ export default function AdminDisputesPage() {
 
       {loading ? (
         <section className="card">
-          <div className="admin-state">جاري تحميل النزاعات...</div>
+          <BrandLoader text="جاري تحميل النزاعات..." />
         </section>
       ) : error ? (
         <section className="card">
@@ -306,7 +307,11 @@ export default function AdminDisputesPage() {
                       <Badge status={item.status || "OPEN"} />
                     </td>
                     <td>{formatArabicDate(item.createdAt || item.created_at)}</td>
-                    <td><Button variant="outline" onClick={() => setSelectedDispute(item)}><Eye size={15}/> مراجعة</Button></td>
+                    <td>
+                      <Button variant="outline" onClick={() => setSelectedDispute(item)}>
+                        <Eye size={15} /> مراجعة
+                      </Button>
+                    </td>
                   </tr>
                 ))}
               </tbody>

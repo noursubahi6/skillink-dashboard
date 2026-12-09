@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { X } from "lucide-react";
 import { adminApi } from "../../api/admin.api.js";
 import PageHeader from "../../components/shared/ui/PageHeader.jsx";
 import Button from "../../components/shared/ui/Button.jsx";
+import BrandLoader from "../../components/shared/ui/BrandLoader.jsx";
 
 function extractList(data) {
   if (Array.isArray(data)) return data;
@@ -110,6 +112,11 @@ export default function AdminCategoriesPage() {
       <PageHeader
         title="التصنيفات"
         subtitle="لا يمكن حذف التصنيفات، فقط إخفاؤها عن المستخدمين."
+        action={
+          <Link to="/admin/sub-skills" className="btn btn-outline">
+            إدارة المهارات الفرعية
+          </Link>
+        }
       />
 
       <section className="card">
@@ -136,7 +143,7 @@ export default function AdminCategoriesPage() {
       </section>
 
       {loading ? (
-        <div className="admin-state">جاري تحميل التصنيفات...</div>
+        <BrandLoader text="جاري تحميل التصنيفات..." />
       ) : error ? (
         <div className="admin-error" style={{ marginTop: 18 }}>
           {error}
