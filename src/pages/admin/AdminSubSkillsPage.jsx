@@ -1,24 +1,7 @@
-
 import { useMemo, useRef, useState } from "react";
-import {
-  Layers3,
-  Plus,
-  RefreshCw,
-  Search,
-  Sparkles,
-  Pencil,
-  ImageOff,
-  ImagePlus,
-  X,
-  Eye,
-  EyeOff,
-} from "lucide-react";
+import { Layers3, Plus, RefreshCw, Search, Sparkles, Pencil, ImageOff, ImagePlus, X, Eye, EyeOff } from "lucide-react";
 
-import {
-  useQuery,
-  useMutation,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { adminApi } from "../../api/admin.api.js";
 import PageHeader from "../../components/shared/ui/PageHeader.jsx";
@@ -26,6 +9,7 @@ import Button from "../../components/shared/ui/Button.jsx";
 import BrandLoader from "../../components/shared/ui/BrandLoader.jsx";
 
 const QUERY_KEY = ["admin", "sub-skills", "categories"];
+const BACKEND_URL = "https://skillink-backend-production.up.railway.app";
 
 function extractCategories(response) {
   const data = response?.data ?? response;
@@ -33,44 +17,43 @@ function extractCategories(response) {
   if (Array.isArray(data)) return data;
 
   const list =
-    data?.items ??
-    data?.categories ??
-    data?.results ??
-    data?.data?.items ??
-    data?.data?.categories ??
-    data?.data;
+    data?.items ?? data?.categories ?? data?.results ?? data?.data?.items ?? data?.data?.categories ?? data?.data;
 
   return Array.isArray(list) ? list : [];
 }
 
 function extractSubSkills(category) {
-  const list =
-    category?.subSkills ??
-    category?.subskills ??
-    category?.sub_skills ??
-    category?.skills;
+  const list = category?.subSkills ?? category?.subskills ?? category?.sub_skills ?? category?.skills;
 
   return Array.isArray(list) ? list : [];
 }
 
 function getErrorMessage(error) {
-  const message =
-    error?.response?.data?.message ||
-    error?.message ||
-    "حدث خطأ غير متوقع";
+  const message = error?.response?.data?.message || error?.message || "حدث خطأ غير متوقع";
 
   return Array.isArray(message) ? message.join(" — ") : message;
 }
 
 function getSkillImage(skill) {
-  return (
-    skill?.imageUrl ||
-    skill?.imageURL ||
-    skill?.image ||
-    skill?.photoUrl ||
-    skill?.photo ||
-    ""
-  );
+  const raw = skill?.imageUrl || skill?.imageURL || skill?.image || skill?.photoUrl || skill?.photo || "";
+
+  if (!raw || typeof raw !== "string") return "";
+  if (raw.startsWith("http")) return raw;
+  return `${BACKEND_URL}${raw.startsWith("/") ? "" : "/"}${raw}`;
+}
+
+function SubSkillAvatar({ src, alt }) {
+  const [failed, setFailed] = useState(false);
+
+  if (!src || failed) {
+    return (
+      <div className="subskill-image-placeholder">
+        <Layers3 size={18} />
+      </div>
+    );
+  }
+
+  return <img src={src} alt={alt} onError={() => setFailed(true)} className="subskill-image" />;
 }
 
 export default function AdminSubSkillsPage() {
@@ -110,8 +93,7 @@ export default function AdminSubSkillsPage() {
     retry: false,
   });
 
-  const refreshData = () =>
-    queryClient.invalidateQueries({ queryKey: QUERY_KEY });
+  const refreshData = () => queryClient.invalidateQueries({ queryKey: QUERY_KEY });
 
   // إضافة مهارة
   const createMutation = useMutation({
@@ -133,8 +115,7 @@ export default function AdminSubSkillsPage() {
 
   // تعديل بيانات المهارة
   const updateMutation = useMutation({
-    mutationFn: ({ id, payload }) =>
-      adminApi.updateSubSkill(id, payload),
+    mutationFn: ({ id, payload }) => adminApi.updateSubSkill(id, payload),
 
     onSuccess: async () => {
       setEditingSkill(null);
@@ -151,8 +132,7 @@ export default function AdminSubSkillsPage() {
 
   // رفع أو استبدال صورة المهارة
   const uploadImageMutation = useMutation({
-    mutationFn: ({ id, formData }) =>
-      adminApi.uploadSubSkillImage(id, formData),
+    mutationFn: ({ id, formData }) => adminApi.uploadSubSkillImage(id, formData),
 
     onSuccess: async () => {
       setUploadingSkill(null);
@@ -194,21 +174,15 @@ export default function AdminSubSkillsPage() {
           if (!query) return true;
 
           const skillName = skill?.name ?? skill?.title ?? "";
-          const categoryName =
-            category?.name ?? category?.title ?? "";
+          const categoryName = category?.name ?? category?.title ?? "";
 
-          return `${skillName} ${categoryName}`
-            .toLocaleLowerCase()
-            .includes(query);
+          return `${skillName} ${categoryName}`.toLocaleLowerCase().includes(query);
         })
         .map((skill) => ({
           ...skill,
-          _categoryName:
-            category?.name ??
-            category?.title ??
-            "تصنيف بدون اسم",
+          _categoryName: category?.name ?? category?.title ?? "تصنيف بدون اسم",
           _categoryId: category?.id ?? category?._id,
-        }))
+        })),
     );
   }, [categories, search]);
 
@@ -232,9 +206,7 @@ export default function AdminSubSkillsPage() {
     const order = Number(sortOrder);
 
     if (!Number.isInteger(order) || order < 0) {
-      setPageError(
-        "ترتيب الظهور يجب أن يكون رقماً صحيحاً أكبر من أو يساوي صفر."
-      );
+      setPageError("ترتيب الظهور يجب أن يكون رقماً صحيحاً أكبر من أو يساوي صفر.");
       return;
     }
 
@@ -250,15 +222,9 @@ export default function AdminSubSkillsPage() {
     setEditingSkill(skill);
     setEditName(skill?.name ?? skill?.title ?? "");
 
-    setEditSortOrder(
-      String(skill?.sortOrder ?? skill?.sort_order ?? 1000)
-    );
+    setEditSortOrder(String(skill?.sortOrder ?? skill?.sort_order ?? 1000));
 
-    setEditIsHidden(
-      typeof skill?.isHidden === "boolean"
-        ? skill.isHidden
-        : false
-    );
+    setEditIsHidden(typeof skill?.isHidden === "boolean" ? skill.isHidden : false);
 
     setPageError("");
     setSuccess("");
@@ -285,9 +251,7 @@ export default function AdminSubSkillsPage() {
     const order = Number(editSortOrder);
 
     if (!Number.isInteger(order) || order < 0) {
-      setPageError(
-        "ترتيب الظهور يجب أن يكون رقماً صحيحاً أكبر من أو يساوي صفر."
-      );
+      setPageError("ترتيب الظهور يجب أن يكون رقماً صحيحاً أكبر من أو يساوي صفر.");
       return;
     }
 
@@ -352,8 +316,6 @@ export default function AdminSubSkillsPage() {
     }
 
     const formData = new FormData();
-
-    // الاسم الصحيح حسب حقل الباك إند
     formData.append("image", file);
 
     setPageError("");
@@ -376,9 +338,7 @@ export default function AdminSubSkillsPage() {
       return;
     }
 
-    const confirmed = window.confirm(
-      "هل أنتِ متأكدة من حذف صورة هذه المهارة؟ لن يتم حذف المهارة نفسها."
-    );
+    const confirmed = window.confirm("هل أنتِ متأكدة من حذف صورة هذه المهارة؟ لن يتم حذف المهارة نفسها.");
 
     if (!confirmed) return;
 
@@ -388,46 +348,29 @@ export default function AdminSubSkillsPage() {
     removeImageMutation.mutate(id);
   }
 
-  const isImageActionPending =
-    uploadImageMutation.isPending ||
-    removeImageMutation.isPending;
+  const isImageActionPending = uploadImageMutation.isPending || removeImageMutation.isPending;
 
   return (
     <div className="page-container subskills-page" dir="rtl">
-
       <PageHeader
         title="المهارات الفرعية"
         subtitle="إدارة المهارات الفرعية المرتبطة بالتصنيفات."
         action={
-          <Button
-            variant="outline"
-            onClick={() => refetch()}
-            loading={isFetching}
-          >
+          <Button variant="outline" onClick={() => refetch()} loading={isFetching}>
             <RefreshCw size={16} />
             تحديث البيانات
           </Button>
         }
       />
 
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/*"
-        hidden
-        onChange={handleImageChange}
-      />
+      <input ref={fileInputRef} type="file" accept="image/*" hidden onChange={handleImageChange} />
 
       {/* رسائل النجاح والخطأ */}
       {pageError && (
         <div className="subskill-alert error" role="alert">
           <span>{pageError}</span>
 
-          <button
-            type="button"
-            onClick={() => setPageError("")}
-            aria-label="إغلاق"
-          >
+          <button type="button" onClick={() => setPageError("")} aria-label="إغلاق">
             <X size={16} />
           </button>
         </div>
@@ -437,11 +380,7 @@ export default function AdminSubSkillsPage() {
         <div className="subskill-alert success" role="status">
           <span>{success}</span>
 
-          <button
-            type="button"
-            onClick={() => setSuccess("")}
-            aria-label="إغلاق"
-          >
+          <button type="button" onClick={() => setSuccess("")} aria-label="إغلاق">
             <X size={16} />
           </button>
         </div>
@@ -449,7 +388,6 @@ export default function AdminSubSkillsPage() {
 
       {/* إضافة مهارة */}
       <section className="card subskill-section">
-
         <div className="subskill-section-heading">
           <div className="subskill-icon">
             <Plus size={20} />
@@ -458,9 +396,7 @@ export default function AdminSubSkillsPage() {
           <div>
             <h2 className="card-title">إضافة مهارة فرعية</h2>
 
-            <p className="text-muted">
-              اختاري التصنيف ثم أدخلي بيانات المهارة.
-            </p>
+            <p className="text-muted">اختاري التصنيف ثم أدخلي بيانات المهارة.</p>
           </div>
         </div>
 
@@ -480,13 +416,10 @@ export default function AdminSubSkillsPage() {
 
             <strong>لا توجد تصنيفات متاحة</strong>
 
-            <p>
-              أضيفي تصنيفاً أولاً من صفحة التصنيفات.
-            </p>
+            <p>أضيفي تصنيفاً أولاً من صفحة التصنيفات.</p>
           </div>
         ) : (
           <form onSubmit={handleCreate} className="subskill-form-grid">
-
             <div className="form-group">
               <label className="form-label" htmlFor="subskill-category">
                 التصنيف
@@ -506,9 +439,7 @@ export default function AdminSubSkillsPage() {
 
                   return (
                     <option key={id ?? index} value={String(id)}>
-                      {category.name ??
-                        category.title ??
-                        `تصنيف ${index + 1}`}
+                      {category.name ?? category.title ?? `تصنيف ${index + 1}`}
                     </option>
                   );
                 })}
@@ -549,23 +480,17 @@ export default function AdminSubSkillsPage() {
             </div>
 
             <div className="subskill-form-action">
-              <Button
-                type="submit"
-                loading={createMutation.isPending}
-                disabled={!categoryId || !name.trim()}
-              >
+              <Button type="submit" loading={createMutation.isPending} disabled={!categoryId || !name.trim()}>
                 <Plus size={17} />
                 إضافة المهارة
               </Button>
             </div>
-
           </form>
         )}
       </section>
 
       {/* قائمة المهارات */}
       <section className="card admin-table-card subskill-section">
-
         <div className="admin-table-heading">
           <div>
             <h2>المهارات الموجودة</h2>
@@ -588,9 +513,7 @@ export default function AdminSubSkillsPage() {
           <BrandLoader text="جاري تحميل المهارات..." />
         ) : visibleSubSkills.length > 0 ? (
           <div className="admin-table-scroll">
-
             <table className="admin-table">
-
               <thead>
                 <tr>
                   <th>المهارة</th>
@@ -609,48 +532,26 @@ export default function AdminSubSkillsPage() {
 
                   return (
                     <tr key={id ?? index}>
-
                       <td>
                         <div className="subskill-name-cell">
+                          <SubSkillAvatar key={image} src={image} alt={skill.name ?? "صورة المهارة"} />
 
-                          {image ? (
-                            <img
-                              src={image}
-                              alt={skill.name ?? "صورة المهارة"}
-                              className="subskill-image"
-                            />
-                          ) : (
-                            <div className="subskill-image-placeholder">
-                              <Layers3 size={18} />
-                            </div>
-                          )}
-
-                          <strong>
-                            {skill.name ?? skill.title ?? "—"}
-                          </strong>
-
+                          <strong>{skill.name ?? skill.title ?? "—"}</strong>
                         </div>
                       </td>
 
                       <td>{skill._categoryName}</td>
 
-                      <td>
-                        {skill.sortOrder ?? skill.sort_order ?? "—"}
-                      </td>
+                      <td>{skill.sortOrder ?? skill.sort_order ?? "—"}</td>
 
                       <td>
-                        <span
-                          className={`subskill-status ${
-                            hidden ? "hidden" : "visible"
-                          }`}
-                        >
+                        <span className={`subskill-status ${hidden ? "hidden" : "visible"}`}>
                           {hidden ? "مخفية" : "ظاهرة"}
                         </span>
                       </td>
 
                       <td>
                         <div className="subskill-actions">
-
                           <button
                             type="button"
                             className="subskill-action-btn edit"
@@ -666,17 +567,9 @@ export default function AdminSubSkillsPage() {
                             className="subskill-action-btn image"
                             onClick={() => openImagePicker(skill)}
                             disabled={isImageActionPending}
-                            title={
-                              image
-                                ? "تعديل صورة المهارة"
-                                : "إضافة صورة للمهارة"
-                            }
+                            title={image ? "تعديل صورة المهارة" : "إضافة صورة للمهارة"}
                           >
-                            {image ? (
-                              <Pencil size={16} />
-                            ) : (
-                              <ImagePlus size={16} />
-                            )}
+                            {image ? <Pencil size={16} /> : <ImagePlus size={16} />}
 
                             {image ? "تعديل الصورة" : "إضافة صورة"}
                           </button>
@@ -693,31 +586,22 @@ export default function AdminSubSkillsPage() {
                               حذف الصورة
                             </button>
                           )}
-
                         </div>
                       </td>
-
                     </tr>
                   );
                 })}
               </tbody>
-
             </table>
           </div>
         ) : (
           <div className="admin-state">
             <Sparkles size={34} />
 
-            <strong>
-              {search
-                ? "ما لقينا نتائج مطابقة"
-                : "ما في مهارات فرعية معروضة"}
-            </strong>
+            <strong>{search ? "ما لقينا نتائج مطابقة" : "ما في مهارات فرعية معروضة"}</strong>
 
             <p>
-              {search
-                ? "جربي كلمة بحث مختلفة."
-                : "تأكدي أن endpoint التصنيفات يعيد المهارات الفرعية ضمن كل تصنيف."}
+              {search ? "جربي كلمة بحث مختلفة." : "تأكدي أن endpoint التصنيفات يعيد المهارات الفرعية ضمن كل تصنيف."}
             </p>
           </div>
         )}
@@ -739,28 +623,19 @@ export default function AdminSubSkillsPage() {
             aria-modal="true"
             aria-labelledby="edit-subskill-title"
           >
-
             <div className="subskill-modal-heading">
               <div>
                 <h2 id="edit-subskill-title">تعديل المهارة</h2>
 
-                <p className="text-muted">
-                  عدّلي الاسم والترتيب وحالة الظهور.
-                </p>
+                <p className="text-muted">عدّلي الاسم والترتيب وحالة الظهور.</p>
               </div>
 
-              <button
-                type="button"
-                className="subskill-close"
-                onClick={() => setEditingSkill(null)}
-                aria-label="إغلاق"
-              >
+              <button type="button" className="subskill-close" onClick={() => setEditingSkill(null)} aria-label="إغلاق">
                 <X size={20} />
               </button>
             </div>
 
             <form onSubmit={handleUpdate}>
-
               <div className="form-group">
                 <label className="form-label" htmlFor="edit-skill-name">
                   اسم المهارة
@@ -788,45 +663,28 @@ export default function AdminSubSkillsPage() {
                   min="0"
                   step="1"
                   value={editSortOrder}
-                  onChange={(event) =>
-                    setEditSortOrder(event.target.value)
-                  }
+                  onChange={(event) => setEditSortOrder(event.target.value)}
                   required
                 />
               </div>
 
               <label className="subskill-visibility-toggle">
-
                 <input
                   type="checkbox"
                   checked={editIsHidden}
-                  onChange={(event) =>
-                    setEditIsHidden(event.target.checked)
-                  }
+                  onChange={(event) => setEditIsHidden(event.target.checked)}
                 />
 
-                <span className="subskill-toggle-icon">
-                  {editIsHidden ? (
-                    <EyeOff size={18} />
-                  ) : (
-                    <Eye size={18} />
-                  )}
-                </span>
+                <span className="subskill-toggle-icon">{editIsHidden ? <EyeOff size={18} /> : <Eye size={18} />}</span>
 
                 <span>
                   <strong>إخفاء المهارة</strong>
 
-                  <small>
-                    {editIsHidden
-                      ? "المهارة مخفية عن المستخدمين"
-                      : "المهارة ظاهرة للمستخدمين"}
-                  </small>
+                  <small>{editIsHidden ? "المهارة مخفية عن المستخدمين" : "المهارة ظاهرة للمستخدمين"}</small>
                 </span>
-
               </label>
 
               <div className="subskill-modal-actions">
-
                 <Button
                   type="button"
                   variant="outline"
@@ -836,14 +694,9 @@ export default function AdminSubSkillsPage() {
                   إلغاء
                 </Button>
 
-                <Button
-                  type="submit"
-                  loading={updateMutation.isPending}
-                  disabled={!editName.trim()}
-                >
+                <Button type="submit" loading={updateMutation.isPending} disabled={!editName.trim()}>
                   حفظ التعديلات
                 </Button>
-
               </div>
             </form>
           </section>
