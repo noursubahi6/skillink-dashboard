@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { X } from "lucide-react";
 import { adminApi } from "../../api/admin.api.js";
 import PageHeader from "../../components/shared/ui/PageHeader.jsx";
@@ -111,6 +112,11 @@ export default function AdminCategoriesPage() {
       <PageHeader
         title="التصنيفات"
         subtitle="لا يمكن حذف التصنيفات، فقط إخفاؤها عن المستخدمين."
+        action={
+          <Link to="/admin/sub-skills" className="btn btn-outline">
+            إدارة المهارات الفرعية
+          </Link>
+        }
       />
 
       <section className="card">

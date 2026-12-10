@@ -1,3 +1,4 @@
+
 import axios from "axios";
 
 const API_BASE_URL = (
@@ -11,8 +12,7 @@ export const LOGOUT_EVENT = "skillink:logout";
 export const http = axios.create({
   baseURL: API_BASE_URL,
   headers: {
-    Accept: "application/json",
-    "Content-Type": "application/json"
+    Accept: "application/json"
   },
   timeout: 45000
 });
@@ -28,9 +28,14 @@ export function getTokens() {
 
 export function setTokens(tokens) {
   const accessToken =
-    tokens?.accessToken || tokens?.access_token || tokens?.token;
+    tokens?.accessToken ||
+    tokens?.access_token ||
+    tokens?.token;
+
   const refreshToken =
-    tokens?.refreshToken || tokens?.refresh_token || null;
+    tokens?.refreshToken ||
+    tokens?.refresh_token ||
+    null;
 
   if (!accessToken) return;
 
@@ -62,6 +67,7 @@ function onTokenRefreshed(nextToken) {
 function onTokenRefreshFailed(shouldLogout) {
   refreshSubscribers.forEach((cb) => cb(null));
   refreshSubscribers = [];
+
   if (shouldLogout) {
     clearTokens();
     window.dispatchEvent(new Event(LOGOUT_EVENT));
@@ -74,6 +80,7 @@ function subscribeTokenRefresh(cb) {
 
 async function performRefresh() {
   const tokens = getTokens();
+
   if (!tokens?.refreshToken) {
     return { token: null, shouldLogout: true };
   }
@@ -92,7 +99,9 @@ async function performRefresh() {
       response.data;
 
     const nextAccess =
-      payload?.accessToken || payload?.access_token || payload?.token;
+      payload?.accessToken ||
+      payload?.access_token ||
+      payload?.token;
 
     if (!nextAccess) {
       return { token: null, shouldLogout: false };
@@ -111,6 +120,7 @@ async function performRefresh() {
     return { token: nextAccess, shouldLogout: false };
   } catch (err) {
     const status = err?.response?.status;
+
     return {
       token: null,
       shouldLogout: status === 401 || status === 403
@@ -118,15 +128,19 @@ async function performRefresh() {
   }
 }
 
+// إضافة التوكن تلقائياً لكل الطلبات
 http.interceptors.request.use((config) => {
   const token = getAccessToken();
+
   if (token) {
     config.headers = config.headers || {};
     config.headers.Authorization = `Bearer ${token}`;
   }
+
   return config;
 });
 
+// معالجة انتهاء صلاحية التوكن
 http.interceptors.response.use(
   (response) => response,
   async (error) => {
@@ -149,22 +163,30 @@ http.interceptors.response.use(
               reject(error);
               return;
             }
+
             originalRequest.headers = originalRequest.headers || {};
             originalRequest.headers.Authorization = `Bearer ${newToken}`;
+
             resolve(http(originalRequest));
           });
         });
       }
 
       isRefreshing = true;
+
       try {
-        const { token: newToken, shouldLogout } = await performRefresh();
+        const { token: newToken, shouldLogout } =
+          await performRefresh();
+
         if (newToken) {
           onTokenRefreshed(newToken);
+
           originalRequest.headers = originalRequest.headers || {};
           originalRequest.headers.Authorization = `Bearer ${newToken}`;
+
           return http(originalRequest);
         }
+
         onTokenRefreshFailed(shouldLogout);
       } finally {
         isRefreshing = false;
@@ -175,6 +197,7 @@ http.interceptors.response.use(
   }
 );
 
+// معالجة الاستجابة
 export function unwrapResponse(response) {
   const payload = response?.data;
 
@@ -191,43 +214,54 @@ export function unwrapResponse(response) {
 
 export function getErrorMessage(error) {
   const message = error?.response?.data?.message;
+
   if (Array.isArray(message)) return message.join(" — ");
+
   if (typeof message === "string" && message) return message;
+
   return error?.message || "حدث خطأ غير متوقع";
 }
 
+// GET
 export async function apiGet(url, config = {}) {
   const response = await http.get(url, config);
   return unwrapResponse(response);
 }
 
+// POST
 export async function apiPost(url, body = {}, config = {}) {
   const response = await http.post(url, body, config);
   return unwrapResponse(response);
 }
 
+// PATCH
 export async function apiPatch(url, body = {}, config = {}) {
   const response = await http.patch(url, body, config);
   return unwrapResponse(response);
 }
 
+// PUT
 export async function apiPut(url, body = {}, config = {}) {
   const response = await http.put(url, body, config);
   return unwrapResponse(response);
 }
 
+// DELETE
 export async function apiDelete(url, config = {}) {
   const response = await http.delete(url, config);
   return unwrapResponse(response);
 }
 
+// رفع الصور والملفات
+// نترك Axios والمتصفح يحددان Content-Type والـ boundary تلقائياً.
 export async function apiUpload(url, formData, config = {}) {
   const response = await http.post(url, formData, {
     ...config,
     headers: {
       ...config.headers,
-      "Content-Type": "multipart/form-data"
+      Accept: "application/json"
     }
   });
+
   return unwrapResponse(response);
 }

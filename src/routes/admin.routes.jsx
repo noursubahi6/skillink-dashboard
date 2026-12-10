@@ -8,6 +8,7 @@ import AdminAnalyticsPage from "../pages/admin/AdminAnalyticsPage.jsx";
 import AdminCompaniesPage from "../pages/admin/AdminCompaniesPage.jsx";
 import AdminUsersPage from "../pages/admin/AdminUsersPage.jsx";
 import AdminCategoriesPage from "../pages/admin/AdminCategoriesPage.jsx";
+import AdminSubSkillsPage from "../pages/admin/AdminSubSkillsPage.jsx";
 import AdminSettingsPage from "../pages/admin/AdminSettingsPage.jsx";
 import AdminDisputesPage from "../pages/admin/AdminDisputesPage.jsx";
 
@@ -20,6 +21,7 @@ export function AdminRoutes() {
         <Route path="users" element={<AdminUsersPage />} />
         <Route path="companies" element={<AdminCompaniesPage />} />
         <Route path="categories" element={<AdminCategoriesPage />} />
+        <Route path="sub-skills" element={<AdminSubSkillsPage />} />
         <Route path="settings" element={<AdminSettingsPage />} />
         <Route path="disputes" element={<AdminDisputesPage />} />
       </Route>
